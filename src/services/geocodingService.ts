@@ -1,6 +1,6 @@
 // Positionstack API for professional geocoding
-import { indianCitiesDataset, searchCitiesDataset, getNearestCity } from '../data/indianCitiesDataset';
-import { findNearestLocation } from './googleMapsService';
+import { searchCitiesDataset, getNearestCity } from '../data/indianCitiesDataset';
+import { findNearestLocation, searchGoogleMapsLocations } from './googleMapsService';
 
 const POSITIONSTACK_API_KEY = 'YOUR_POSITIONSTACK_API_KEY';
 const POSITIONSTACK_BASE_URL = 'http://api.positionstack.com/v1';
