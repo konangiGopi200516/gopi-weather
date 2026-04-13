@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import WeatherDashboard from './components/WeatherDashboard';
 import LocationAutocomplete from './components/LocationAutocomplete';
 import LocationSuggestions from './components/LocationSuggestions';
@@ -22,29 +22,7 @@ const App: React.FC = () => {
   const [location, setLocation] = useState<string>('Mumbai');
   const [searchHistory, setSearchHistory] = useState<SearchHistoryItem[]>([]);
 
-  useEffect(() => {
-    fetchWeatherData(location);
-  }, [location]);
-
-  const fetchWeatherData = async (city: string) => {
-    setLoading(true);
-    setError('');
-    try {
-      const locationData = await forwardGeocoding(city);
-      const weatherData = await getWeatherDataByCoords(locationData.latitude, locationData.longitude, locationData.label);
-      setWeatherData(weatherData);
-      const displayLocation = locationData.label || locationData.name || city;
-      const finalLocation = locationData.type === 'location' ? city : displayLocation;
-      setLocation(finalLocation);
-      addToSearchHistory(city, finalLocation);
-    } catch (err) {
-      setError('Failed to fetch weather data. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const addToSearchHistory = (query: string, displayName: string) => {
+  const addToSearchHistory = useCallback((query: string, displayName: string) => {
     const newItem: SearchHistoryItem = {
       id: Date.now().toString(),
       query: query.trim(),
@@ -66,7 +44,29 @@ const App: React.FC = () => {
       // Add new item at the beginning
       return [newItem, ...filtered].slice(0, 50); // Keep max 50 items
     });
-  };
+  }, []);
+
+  const fetchWeatherData = useCallback(async (city: string) => {
+    setLoading(true);
+    setError('');
+    try {
+      const locationData = await forwardGeocoding(city);
+      const weatherData = await getWeatherDataByCoords(locationData.latitude, locationData.longitude, locationData.label);
+      setWeatherData(weatherData);
+      const displayLocation = locationData.label || locationData.name || city;
+      const finalLocation = locationData.type === 'location' ? city : displayLocation;
+      setLocation(finalLocation);
+      addToSearchHistory(city, finalLocation);
+    } catch (err) {
+      setError('Failed to fetch weather data. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }, [addToSearchHistory]);
+
+  useEffect(() => {
+    fetchWeatherData(location);
+  }, [location, fetchWeatherData]);
 
   const handleHistoryItemClick = (query: string) => {
     setLocation(query);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { getRecentHistoricalWeather, HistoricalWeatherData } from '../services/weatherService';
 
 // Simple SVG icon components
@@ -32,13 +32,7 @@ const HistoricalWeather: React.FC<HistoricalWeatherProps> = ({ lat, lon, locatio
   const [error, setError] = useState<string>('');
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
 
-  useEffect(() => {
-    if (lat && lon) {
-      fetchHistoricalWeather();
-    }
-  }, [lat, lon]);
-
-  const fetchHistoricalWeather = async () => {
+  const fetchHistoricalWeather = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -50,7 +44,13 @@ const HistoricalWeather: React.FC<HistoricalWeatherProps> = ({ lat, lon, locatio
     } finally {
       setLoading(false);
     }
-  };
+  }, [lat, lon]);
+
+  useEffect(() => {
+    if (lat && lon) {
+      fetchHistoricalWeather();
+    }
+  }, [lat, lon, fetchHistoricalWeather]);
 
   const formatTime = (timestamp: number): string => {
     return new Date(timestamp * 1000).toLocaleTimeString('en-US', {

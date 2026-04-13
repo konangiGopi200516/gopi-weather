@@ -21,10 +21,9 @@ export const parseGoogleMapsURL = (url: string): ParsedGoogleMapsURL | null => {
   try {
     const urlObj = new URL(url);
     const pathname = urlObj.pathname;
-    const searchParams = urlObj.searchParams;
 
     // Extract location from pathname
-    const pathMatch = pathname.match(/\/place\/([^\/]+)/);
+    const pathMatch = pathname.match(/\/place\/([^/]+)/);
     if (!pathMatch) return null;
 
     const locationName = decodeURIComponent(pathMatch[1]);
